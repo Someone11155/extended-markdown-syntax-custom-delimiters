@@ -13,7 +13,13 @@
 .cm-custom-highlight {
 	padding-inline: 2px;
 	border-radius: 2px;
-	background-color: rgba(var(--text-highlight-bg-rgb), var(--hl-opacity));
+}
+
+/* Only color-tagged highlights get the plugin's background.
+   Plain and {default} highlights keep Obsidian's native style.
+   :where() keeps specificity low so tag colors can still override. */
+.cm-custom-highlight:where([class*="cm-custom-highlight-"]:not(.cm-custom-highlight-default)) {
+	background-color: var(--highlight-background, var(--text-highlight-bg));
 	.cm-s-obsidian & span.cm-highlight {
 		background-color: transparent;
 		color: var(--text-normal);
@@ -23,8 +29,8 @@
 .cm-custom-highlight-accent, .markdown-rendered mark.custom-highlight-accent, .ems-menu-item.ems-highlight-accent>.menu-item-title {
 	background-color: hsl(var(--color-accent-hsl), var(--hl-opacity));
 }
-.cm-custom-highlight-default, .markdown-rendered mark.custom-highlight-default, .ems-menu-item.ems-highlight-default>.menu-item-title {
-	background-color: rgba(var(--text-highlight-bg-rgb), var(--hl-opacity));
+.markdown-rendered mark.custom-highlight-default, .ems-menu-item.ems-highlight-default>.menu-item-title {
+	background-color: var(--highlight-background, var(--text-highlight-bg));
 }
 
 mark {
@@ -167,3 +173,12 @@ input.ems-field.ems-field-tag {
 .ems-setting-item-dragged {
 	visibility: hidden;
 }
+/* emsc: customizable delimiters */
+.emsc-has-delim { flex-wrap: wrap; }
+.emsc-delim-input { width: 5em; text-align: center; font-family: var(--font-monospace); }
+.emsc-delim-input.is-invalid { border-color: var(--text-error); }
+.emsc-delim-notes { flex-basis: 100%; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; padding-top: 4px; font-size: var(--font-ui-smaller); text-align: right; }
+.emsc-delim-notes:empty { display: none; }
+.emsc-delim-error { color: var(--text-error); }
+.emsc-delim-warning { color: var(--text-warning); }
+.emsc-banner { margin-bottom: 12px; padding: 8px 12px; border-radius: var(--radius-s); background: rgba(var(--color-orange-rgb), 0.15); color: var(--text-warning); }
