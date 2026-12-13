@@ -3,8 +3,23 @@ import { PluginSettings, InlineFormat } from "src/types";
 import { InlineRules } from "src/format-configs/rules";
 import { EditorDelimLookup } from "src/editor-mode/preprocessor/parser-configs";
 import { PreviewDelimLookup } from "src/preview-mode/post-processor/configs";
+import { CUSTOM_DELIM_FORMATS, DEFAULT_DELIMITERS, checkDelimiter, getDelimiter } from "src/settings/delimiters";
+
+/** Write the delimiters chosen in the settings into the inline rules. */
+function applyCustomDelimiters(settings: PluginSettings): void {
+	for (let format of CUSTOM_DELIM_FORMATS) {
+		let delimiter = getDelimiter(settings, format);
+		if (checkDelimiter(settings, format, delimiter).errors.length) {
+			delimiter = DEFAULT_DELIMITERS[format];
+		}
+		InlineRules[format].char = delimiter.char;
+		InlineRules[format].length = delimiter.length;
+	}
+}
 
 export function configureDelimLookup(settings: PluginSettings): void {
+	applyCustomDelimiters(settings);
+
 	for (let key in EditorDelimLookup) {
 		delete EditorDelimLookup[key];
 	}

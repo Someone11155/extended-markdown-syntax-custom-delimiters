@@ -76,7 +76,7 @@ export const settingTabConfigs = (settings: PluginSettings): SettingRoot<PluginS
 		collapsible: true,
 		items: [{
 			name: "Insertion (underline)",
-			desc: "Use double plus (\"++\") as a delimiter.",
+			desc: "Underline. Default delimiter: \"++\".",
 			fields: [{
 				type: Field.DROPDOWN,
 				record: settings,
@@ -86,10 +86,14 @@ export const settingTabConfigs = (settings: PluginSettings): SettingRoot<PluginS
 				},
 				update: { internal: true, deep: true },
 				callback: (_, plugin) => plugin.reconfigureDelimLookup()
+			}, {
+				type: Field.DELIMITER,
+				record: settings,
+				key: Format.INSERTION
 			}]
 		}, {
 			name: "Discord-flavored spoiler",
-			desc: "Use double bars (\"||\") as a delimiter.",
+			desc: "Default delimiter: \"||\".",
 			fields: [{
 				type: Field.DROPDOWN,
 				record: settings,
@@ -99,10 +103,14 @@ export const settingTabConfigs = (settings: PluginSettings): SettingRoot<PluginS
 				},
 				update: { internal: true, deep: true },
 				callback: (_, plugin) => plugin.reconfigureDelimLookup()
+			}, {
+				type: Field.DELIMITER,
+				record: settings,
+				key: Format.SPOILER
 			}]
 		}, {
 			name: "Pandoc-style superscript",
-			desc: "Use a single caret (\"^\") as a delimiter.",
+			desc: "Default delimiter: \"^\".",
 			fields: [{
 				type: Field.DROPDOWN,
 				record: settings,
@@ -112,10 +120,14 @@ export const settingTabConfigs = (settings: PluginSettings): SettingRoot<PluginS
 				},
 				update: { internal: true, deep: true },
 				callback: (_, plugin) => plugin.reconfigureDelimLookup()
+			}, {
+				type: Field.DELIMITER,
+				record: settings,
+				key: Format.SUPERSCRIPT
 			}]
 		}, {
 			name: "Pandoc-style subscript",
-			desc: "Use a single tilde (\"~\") as a delimiter.",
+			desc: "Default delimiter: \"~\".",
 			fields: [{
 				type: Field.DROPDOWN,
 				record: settings,
@@ -125,6 +137,10 @@ export const settingTabConfigs = (settings: PluginSettings): SettingRoot<PluginS
 				},
 				update: { internal: true, deep: true },
 				callback: (_, plugin) => plugin.reconfigureDelimLookup()
+			}, {
+				type: Field.DELIMITER,
+				record: settings,
+				key: Format.SUBSCRIPT
 			}]
 		}, {
 			name: "Highlight color tag",
@@ -141,7 +157,7 @@ export const settingTabConfigs = (settings: PluginSettings): SettingRoot<PluginS
 			}]
 		}, {
 			name: "Custom span",
-			desc: "Use double exclamation marks (\"!!\") as a delimiter. Can be inserted after the " +
+			desc: "Default delimiter: \"!!\". Can be inserted after the " +
 				"opening delimiter by a tag with the same way as highlight tag. " +
 				"Additionally, you can use multiple classes inside it, separated by space(s).",
 			fields: [{
@@ -153,6 +169,10 @@ export const settingTabConfigs = (settings: PluginSettings): SettingRoot<PluginS
 				},
 				update: { internal: true, deep: true },
 				callback: (_, plugin) => plugin.reconfigureDelimLookup()
+			}, {
+				type: Field.DELIMITER,
+				record: settings,
+				key: Format.CUSTOM_SPAN
 			}]
 		}, {
 			name: "Pandoc-style fenced div (custom block)",

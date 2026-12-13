@@ -5,5 +5,6 @@ export enum Field {
 	COLOR,
 	TEXT,
 	TEXT_AREA,
-	SLIDER
+	SLIDER,
+	DELIMITER
 }

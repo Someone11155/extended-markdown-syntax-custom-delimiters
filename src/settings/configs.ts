@@ -12,6 +12,9 @@ export const DEFAULT_SETTINGS: PluginSettings = {
 	customSpan: MarkdownViewMode.ALL,
 	fencedDiv: MarkdownViewMode.ALL,
 
+	// Custom delimiters (only the changed ones are stored)
+	delimiters: {},
+
 	// Formatting
 	tidyFormatting: true,
 	openTagMenuAfterFormat: true,

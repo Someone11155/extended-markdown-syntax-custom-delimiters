@@ -169,6 +169,16 @@ export type InlineFormat = Extract<Format, Format.INSERTION | Format.SPOILER | F
 
 export type BlockFormat = Exclude<Format, InlineFormat>;
 
+/** Inline formats whose delimiter can be changed in the settings. */
+export type CustomDelimFormat = Exclude<InlineFormat, Format.HIGHLIGHT>;
+
+export type DelimiterConfig = {
+	char: string,
+	length: number,
+	/** Text as typed, only used while validating. */
+	raw?: string
+};
+
 export type NonBuiltinInlineFormat = Exclude<InlineFormat, Format.HIGHLIGHT>;
 
 export type TagSupportFormat = Format.HIGHLIGHT | Format.CUSTOM_SPAN | Format.FENCED_DIV;
@@ -197,6 +207,9 @@ export type PluginSettings = {
 	customHighlight: MarkdownViewMode;
 	customSpan: MarkdownViewMode;
 	fencedDiv: MarkdownViewMode;
+	
+	// Custom delimiters
+	delimiters: Partial<Record<CustomDelimFormat, DelimiterConfig>>;
 	
 	// Tag behavior
 	hlTagDisplayBehaviour: DisplayBehaviour;
@@ -351,6 +364,12 @@ export type TextFieldDesc<TRecord> = AbstractFieldDesc<Field.TEXT, TRecord, keyo
 export type TextAreaFieldDesc<TRecord> = AbstractFieldDesc<Field.TEXT_AREA, TRecord, keyof TRecord>;
 export type SliderFieldDesc<TRecord> = AbstractFieldDesc<Field.SLIDER, TRecord, keyof TRecord>;
 
+export type DelimiterFieldDesc = {
+	type: Field.DELIMITER,
+	record: PluginSettings,
+	key: CustomDelimFormat
+};
+
 export type FieldGroup<TRecord> = (
 	ToggleFieldDesc<TRecord> |
 	MultiToggleFieldDesc<TRecord> |
@@ -358,7 +377,8 @@ export type FieldGroup<TRecord> = (
 	ColorFieldDesc<TRecord> |
 	TextFieldDesc<TRecord> |
 	TextAreaFieldDesc<TRecord> |
-	SliderFieldDesc<TRecord>
+	SliderFieldDesc<TRecord> |
+	DelimiterFieldDesc
 )[];
 
 export type SettingItem<TRecord> = {

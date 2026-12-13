@@ -3,7 +3,8 @@ import Sortable, { SortableEvent } from 'sortablejs';
 import { App, IconName, PluginSettingTab, Setting } from 'obsidian';
 import { Field, MarkdownViewMode, DisplayBehaviour, Format } from 'src/enums';
 import { COLOR_SETTINGS_SPEC, DIV_TAG_SETTINGS_SPEC, SPAN_TAG_SETTINGS_SPEC, settingTabConfigs } from 'src/settings/ui/ui-configs';
-import { DropdownFieldDesc, MultiToggleFieldDesc, PluginSettings, SettingGroup, SettingItem, SettingRoot, SliderFieldDesc, TagConfig, TagSettingsSpec, ToggleFieldDesc } from 'src/types';
+import { DEFAULT_DELIMITERS, TOGGLE_COMMAND_IDS, checkDelimiter, checkHotkeys, getDelimiter, parseDelimiter } from 'src/settings/delimiters';
+import { DelimiterFieldDesc, DropdownFieldDesc, MultiToggleFieldDesc, PluginSettings, SettingGroup, SettingItem, SettingRoot, SliderFieldDesc, TagConfig, TagSettingsSpec, ToggleFieldDesc } from 'src/types';
 
 function _insertButton(setting: Setting, text: string, cta: boolean, onClick: (evt: MouseEvent) => unknown): Setting {
 	setting.addButton(btn => {
@@ -44,6 +45,8 @@ export class ExtendedSettingTab extends PluginSettingTab {
 	private refreshInternal = false;
 	private deeplyRefreshInternal = false;
 	private isHidden = true;
+	/** Re-runs the validation message of every delimiter field. */
+	private delimNotes: (() => boolean)[] = [];
 
 	constructor(app: App, plugin: ExtendedMarkdownSyntax) {
 		super(app, plugin);
@@ -62,6 +65,13 @@ export class ExtendedSettingTab extends PluginSettingTab {
 		let { containerEl } = this,
 			{ settings } = this.plugin;
 		let settingsUIConfig = settingTabConfigs(settings);
+		this.delimNotes = [];
+		if (this.app.plugins.enabledPlugins.has("extended-markdown-syntax")) {
+			containerEl.createDiv({
+				cls: "emsc-banner",
+				text: "원본 Extended Markdown Syntax 플러그인이 켜져 있어요. 두 플러그인이 같은 문서를 동시에 꾸며서 서식이 겹치니 원본을 꺼 주세요."
+			});
+		}
 		this.drawFromConfig(settingsUIConfig, containerEl);
 		this.isHidden = false;
 	}
@@ -160,6 +170,7 @@ export class ExtendedSettingTab extends PluginSettingTab {
 				else if (field.type == Field.DROPDOWN) { this._setDropdownField(field, setting) }
 				else if (field.type == Field.MULTI_TOGGLE) { this._setMultiToggleField(field, setting) }
 				else if (field.type == Field.SLIDER) { this._setSliderField(field, setting) }
+				else if (field.type == Field.DELIMITER) { this._setDelimiterField(field, setting) }
 			}
 		}
 	}
@@ -346,6 +357,42 @@ export class ExtendedSettingTab extends PluginSettingTab {
 				}
 			});
 		});
+	}
+
+	private _setDelimiterField(field: DelimiterFieldDesc, setting: Setting): void {
+		let { record, key } = field,
+			current = getDelimiter(record, key),
+			draft = current,
+			notesEl = setting.settingEl.createDiv({ cls: "emsc-delim-notes" }),
+			commandId = `${this.plugin.manifest.id}:${TOGGLE_COMMAND_IDS[key]}`,
+			render = () => {
+				let { errors, warnings } = checkDelimiter(record, key, draft);
+				notesEl.empty();
+				for (let error of errors) notesEl.createDiv({ cls: "emsc-delim-error", text: error });
+				for (let warning of warnings.concat(checkHotkeys(this.app, commandId)))
+					notesEl.createDiv({ cls: "emsc-delim-warning", text: warning });
+				return !errors.length;
+			};
+
+		setting.settingEl.addClass("emsc-has-delim");
+		this.delimNotes.push(render);
+		setting.addText(text => {
+			let fallback = DEFAULT_DELIMITERS[key];
+			text.inputEl.addClass("emsc-delim-input");
+			text.setPlaceholder(fallback.char.repeat(fallback.length));
+			text.setValue(current.char.repeat(current.length));
+			text.onChange(value => {
+				draft = parseDelimiter(value.trim());
+				let isValid = render();
+				text.inputEl.toggleClass("is-invalid", !isValid);
+				if (!isValid) return;
+				(record.delimiters || (record.delimiters = {}))[key] = { char: draft.char, length: draft.length };
+				this.saveSettings({ internal: true, deep: true });
+				this.plugin.reconfigureDelimLookup();
+				this.delimNotes.forEach(other => other != render && other());
+			});
+		});
+		render();
 	}
 
 	private _makeDragable(groupEl: HTMLElement, onMoved: (evt: SortableEvent) => unknown): void {
