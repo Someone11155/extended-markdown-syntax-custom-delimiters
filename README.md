@@ -1,3 +1,7 @@
+# ⚠️NOTICE
+this is fork of https://github.com/kotaindah55/extended-markdown-syntax.
+If you need help about bug fixes of this version, do not contact to original author.
+
 # Extended Markdown Syntax - Obsidian Plugin
 
 ![banner.png](docs/assets/banner.png)
